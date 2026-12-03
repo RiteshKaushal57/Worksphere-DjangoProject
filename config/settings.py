@@ -40,6 +40,7 @@ INSTALLED_APPS = [
 
     "apps.accounts.apps.AccountsConfig",
     "apps.organizations.apps.OrganizationsConfig",
+    "apps.teams.apps.TeamsConfig",
 
 ]
 

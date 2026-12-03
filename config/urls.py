@@ -15,8 +15,8 @@ urlpatterns = [
     path(
     "api/accounts/token/",
     TokenObtainPairView.as_view(),
-    name="token-obtain-pair"
-),
+    name="token-obtain-pair"),
+    path("api/organizations/", include("apps.teams.urls")),
 
 path(
     "api/accounts/token/refresh/",
