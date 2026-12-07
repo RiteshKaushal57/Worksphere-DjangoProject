@@ -1,0 +1,60 @@
+from django.urls import path
+from .views import (
+    ProjectCreateView,
+    ProjectListView,
+    ProjectDetailView,
+    ProjectUpdateView,
+    ProjectArchiveView,
+    AddProjectMemberView,
+    ListProjectMemberView,
+    UpdateProjectMemberView,
+    RemoveProjectMemberView
+)
+
+urlpatterns = [
+path(
+    "<int:org_id>/projects/create/",
+    ProjectCreateView.as_view(),
+    name="project-create"
+),
+path(
+    "<int:org_id>/projects/",
+    ProjectListView.as_view(),
+    name="project-list"
+),
+path(
+    "<int:org_id>/projects/<int:project_id>/",
+    ProjectDetailView.as_view(),
+    name="project-detail"
+),
+path(
+    "<int:org_id>/projects/<int:project_id>/update/",
+    ProjectUpdateView.as_view(),
+    name="project-update"
+),
+path(
+    "<int:org_id>/projects/<int:project_id>/archive/",
+    ProjectArchiveView.as_view(),
+    name="project-archive"
+),
+path(
+    "<int:org_id>/projects/<int:project_id>/members/",
+    AddProjectMemberView.as_view(),
+    name="add-project-member"
+),
+path(
+    "<int:org_id>/projects/<int:project_id>/members/list/",
+    ListProjectMemberView.as_view(),
+    name="project-member-list"
+),
+path(
+    "<int:org_id>/projects/<int:project_id>/members/<int:membership_id>/update/",
+    UpdateProjectMemberView.as_view(),
+    name="update-project-member"
+),
+path(
+    "<int:org_id>/projects/<int:project_id>/members/<int:membership_id>/delete/",
+    RemoveProjectMemberView.as_view(),
+    name="remove-project-member"
+),
+]

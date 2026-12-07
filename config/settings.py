@@ -36,11 +36,14 @@ INSTALLED_APPS = [
 
     "rest_framework",
     "rest_framework_simplejwt.token_blacklist",
+    "django_filters",
 
 
     "apps.accounts.apps.AccountsConfig",
     "apps.organizations.apps.OrganizationsConfig",
     "apps.teams.apps.TeamsConfig",
+    "apps.projects.apps.ProjectsConfig",
+    "apps.tasks.apps.TasksConfig",
 
 ]
 

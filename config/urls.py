@@ -6,6 +6,7 @@ from rest_framework_simplejwt.views import (
 )
 from rest_framework_simplejwt.views import TokenBlacklistView
 
+from apps.tasks.views import MyTasksView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -17,6 +18,13 @@ urlpatterns = [
     TokenObtainPairView.as_view(),
     name="token-obtain-pair"),
     path("api/organizations/", include("apps.teams.urls")),
+    path("api/organizations/", include("apps.projects.urls")),
+    path("api/organizations/", include("apps.tasks.urls")),
+    path(
+    "api/tasks/my/",
+    MyTasksView.as_view(),
+    name="my-tasks"
+),
 
 path(
     "api/accounts/token/refresh/",
