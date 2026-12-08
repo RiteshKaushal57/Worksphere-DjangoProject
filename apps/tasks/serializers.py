@@ -5,6 +5,9 @@ from apps.tasks.models import Task
 from apps.projects.models import ProjectMembership
 from apps.organizations.models import OrganizationMembership
 
+
+from apps.collaboration.serializers import CommentSerializer, AttachmentSerializer, ActivityLogSerializer
+
 User = get_user_model()
 
 
@@ -89,6 +92,16 @@ class TaskListSerializer(serializers.ModelSerializer):
 
 class TaskDetailSerializer(serializers.ModelSerializer):
 
+    comments = CommentSerializer(many=True, read_only=True)
+
+    attachments = AttachmentSerializer(many=True, read_only=True)
+
+    activity = ActivityLogSerializer(
+        source="activity_logs",
+        many=True,
+        read_only=True
+    )
+
     class Meta:
         model = Task
 
@@ -104,7 +117,10 @@ class TaskDetailSerializer(serializers.ModelSerializer):
             "due_date",
             "created_at",
             "updated_at",
-            "completed_at"
+            "completed_at",
+            "comments",
+            "attachments",
+            "activity"
         ]
 
         read_only_fields = fields

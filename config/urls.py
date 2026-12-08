@@ -23,8 +23,8 @@ urlpatterns = [
     path(
     "api/tasks/my/",
     MyTasksView.as_view(),
-    name="my-tasks"
-),
+    name="my-tasks"),
+    path("api/", include("apps.collaboration.urls")),
 
 path(
     "api/accounts/token/refresh/",

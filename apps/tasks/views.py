@@ -1,4 +1,8 @@
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from django.db import transaction
+from django.db.models import Prefetch
+
 
 from rest_framework.generics import CreateAPIView, ListAPIView, RetrieveAPIView, UpdateAPIView, DestroyAPIView
 from rest_framework.permissions import IsAuthenticated
@@ -6,17 +10,20 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.filters import SearchFilter
 
 from django_filters.rest_framework import DjangoFilterBackend
 from apps.tasks.filters import TaskFilter
 
+from apps.collaboration.models import Comment, Attachment, ActivityLog
+from apps.collaboration.services import create_activity
+from apps.collaboration.models import ActivityLog
 from apps.organizations.models import Organization, OrganizationMembership
 from apps.projects.models import Project, ProjectMembership
 from apps.tasks.serializers import TaskCreateSerializer, TaskListSerializer, TaskDetailSerializer, TaskUpdateSerializer, TaskTransitionSerializer, MyTaskListSerializer
 from apps.tasks.models import Task
 from apps.tasks.pagination import TaskPagination
-from django.utils import timezone
+
 
 
 class TaskCreateView(CreateAPIView):
@@ -85,9 +92,18 @@ class TaskCreateView(CreateAPIView):
 
         project = self.get_project()
 
-        serializer.save(
-            project=project,
-            reporter=self.request.user
+        task = serializer.save(
+        project=project,
+        reporter=self.request.user
+        )
+
+        create_activity(
+        organization=project.organization,
+        project=project,
+        task=task,
+        actor=self.request.user,
+        action=ActivityLog.Action.TASK_CREATED,
+        summary=f"Created task: {task.title}"
         )
 
 
@@ -225,7 +241,20 @@ class TaskDetailView(RetrieveAPIView):
             "project",
             "reporter",
             "assignee"
+        ).prefetch_related(
+            Prefetch(
+                "comments",
+                queryset=Comment.objects.select_related("author")
+        ),
+            Prefetch(
+                "attachments",
+                queryset=Attachment.objects.select_related("uploaded_by")
+        ),
+            Prefetch(
+                "activity_logs",
+                queryset=ActivityLog.objects.select_related("actor").order_by("-created_at")
         )
+    )
 
 
 class TaskUpdateView(UpdateAPIView):
@@ -340,6 +369,55 @@ class TaskUpdateView(UpdateAPIView):
 
         return context
 
+    def perform_update(self, serializer):
+
+        task = self.get_object()
+
+        old_assignee_id = task.assignee_id
+        old_due_date = task.due_date
+
+        with transaction.atomic():
+
+            task = serializer.save()
+
+        # Record task reassignment
+            if old_assignee_id != task.assignee_id:
+
+                create_activity(
+                organization=task.project.organization,
+                project=task.project,
+                task=task,
+                actor=self.request.user,
+                action=ActivityLog.Action.TASK_ASSIGNED,
+                summary="Task assignee changed.",
+                metadata={
+                    "old_assignee_id": old_assignee_id,
+                    "new_assignee_id": task.assignee_id
+                }
+            )
+
+        # Record due date change
+            if old_due_date != task.due_date:
+
+                create_activity(
+                organization=task.project.organization,
+                project=task.project,
+                task=task,
+                actor=self.request.user,
+                action=ActivityLog.Action.DUE_DATE_CHANGED,
+                summary="Task due date changed.",
+                metadata={
+                    "old_due_date": (
+                        old_due_date.isoformat()
+                        if old_due_date else None
+                    ),
+                    "new_due_date": (
+                        task.due_date.isoformat()
+                        if task.due_date else None
+                    )
+                }
+            )
+
 
 class TaskDeleteView(DestroyAPIView):
 
@@ -404,6 +482,27 @@ class TaskDeleteView(DestroyAPIView):
         return Task.objects.filter(
             project=project
         )    
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+
+        task_title = instance.title
+        project = instance.project
+        organization = project.organization
+
+        create_activity(
+            organization=organization,
+            project=project,
+            actor=self.request.user,
+            action=ActivityLog.Action.TASK_DELETED,
+            summary=f"Deleted task: {task_title}",
+            metadata={
+                "task_id": instance.id,
+                "task_title": task_title
+            }
+    )
+
+        instance.delete()
 
 
 class TaskTransitionView(APIView):
@@ -541,21 +640,41 @@ class TaskTransitionView(APIView):
                     "administrators can reopen completed tasks."
                 )
 
-        # Update task status
-        task.status = new_status
+                # Update task and create activity log atomically
+        old_status = task.status
 
-        if new_status == Task.Status.DONE:
-            task.completed_at = timezone.now()
-        else:
-            task.completed_at = None
+        with transaction.atomic():
 
-        task.save(
-            update_fields=[
-                "status",
-                "completed_at",
-                "updated_at"
-            ]
-        )
+            task.status = new_status
+
+            if new_status == Task.Status.DONE:
+                task.completed_at = timezone.now()
+            else:
+                task.completed_at = None
+
+            task.save(
+                update_fields=[
+                    "status",
+                    "completed_at",
+                    "updated_at"
+                ]
+            )
+
+            create_activity(
+                organization=organization,
+                project=project,
+                task=task,
+                actor=request.user,
+                action=ActivityLog.Action.TASK_STATUS_CHANGED,
+                summary=(
+                    f"Changed task status from {old_status} "
+                    f"to {new_status}"
+                ),
+                metadata={
+                    "old_status": old_status,
+                    "new_status": new_status
+                }
+            )
 
         # Return updated task
         response_serializer = TaskDetailSerializer(task)

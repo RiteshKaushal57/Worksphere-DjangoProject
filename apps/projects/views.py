@@ -14,6 +14,9 @@ from django_filters.rest_framework import DjangoFilterBackend
 from .models import Project, ProjectMembership
 from .serializers import ProjectSerializer, ProjectListSerializer, ProjectDetailSerializer, ProjectMembershipSerializer, ProjectMembershipUpdateSerializer, ProjectUpdateSerializer
 from apps.projects.pagination import ProjectPagination
+from apps.collaboration.models import ActivityLog
+from apps.collaboration.services import create_activity
+
 
 class ProjectCreateView(CreateAPIView):
 
@@ -60,15 +63,23 @@ class ProjectCreateView(CreateAPIView):
         organization = self.get_organization()
 
         project = serializer.save(
-            organization=organization,
-            created_by=self.request.user
-        )
+           organization=organization,
+           created_by=self.request.user
+     )
 
         ProjectMembership.objects.create(
             project=project,
             user=self.request.user,
             role=ProjectMembership.Role.MANAGER,
-            added_by=self.request.user
+           added_by=self.request.user
+         )
+
+        create_activity(
+            organization=organization,
+            project=project,
+            actor=self.request.user,
+            action=ActivityLog.Action.PROJECT_CREATED,
+            summary=f"Created project: {project.name}"
         )
 
 
@@ -287,19 +298,29 @@ class ProjectArchiveView(APIView):
             )
 
 
-        project.status = Project.Status.ARCHIVED
-        project.save(update_fields=["status", "updated_at"])
+        old_status = project.status
 
+        if old_status != Project.Status.ARCHIVED:
 
-        serializer = ProjectDetailSerializer(project)
+            with transaction.atomic():
 
-        return Response(
-            {
-                "message": "Project archived successfully.",
-                "project": serializer.data
-            },
-            status=status.HTTP_200_OK
-        )
+                project.status = Project.Status.ARCHIVED
+
+                project.save(
+                    update_fields=["status", "updated_at"]
+                )
+
+                create_activity(
+                    organization=organization,
+                    project=project,
+                    actor=request.user,
+                    action=ActivityLog.Action.PROJECT_STATUS_CHANGED,
+                    summary=f"Changed project status from {old_status} to {project.status}",
+                    metadata={
+                        "old_status": old_status,
+                        "new_status": project.status
+                    }
+                )
 
 
 class AddProjectMemberView(CreateAPIView):
@@ -359,13 +380,27 @@ class AddProjectMemberView(CreateAPIView):
         context["project"] = project
         return context
 
+    @transaction.atomic
     def perform_create(self, serializer):
 
         project = self.get_project()
-        serializer.save(
+
+        membership = serializer.save(
             project=project,
             added_by=self.request.user
         )
+
+        create_activity(
+            organization=project.organization,
+            project=project,
+            actor=self.request.user,
+            action=ActivityLog.Action.MEMBER_ADDED,
+            summary=f"Added {membership.user} to project {project.name}",
+            metadata={
+                "member_user_id": membership.user_id,
+                "role": membership.role
+            }
+    )
 
 
 class ListProjectMemberView(ListAPIView):
