@@ -10,7 +10,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.filters import SearchFilter
+from rest_framework.filters import SearchFilter, OrderingFilter
 
 from django_filters.rest_framework import DjangoFilterBackend
 from apps.tasks.filters import TaskFilter
@@ -88,6 +88,7 @@ class TaskCreateView(CreateAPIView):
 
         return context
 
+    @transaction.atomic
     def perform_create(self, serializer):
 
         project = self.get_project()
@@ -111,8 +112,7 @@ class TaskListView(ListAPIView):
 
     serializer_class = TaskListSerializer
     permission_classes = [IsAuthenticated]
-    filter_backends = [SearchFilter]
-    filter_backends = [SearchFilter,DjangoFilterBackend]
+    filter_backends = [SearchFilter,DjangoFilterBackend, OrderingFilter]
     search_fields = ["title","description"]
     filterset_class = TaskFilter
     ordering_fields = [
@@ -692,8 +692,7 @@ class MyTasksView(ListAPIView):
 
     serializer_class = MyTaskListSerializer
     permission_classes = [IsAuthenticated]
-    filter_backends = [SearchFilter]
-    filter_backends = [SearchFilter,DjangoFilterBackend]
+    filter_backends = [SearchFilter,DjangoFilterBackend, OrderingFilter]
     search_fields = ["title","description"]
     filterset_class = TaskFilter
     ordering_fields = [

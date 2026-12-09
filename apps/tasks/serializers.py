@@ -27,15 +27,20 @@ class TaskCreateSerializer(serializers.ModelSerializer):
 
         project = self.context["project"]
 
+        is_org_member = OrganizationMembership.objects.filter(
+            organization=project.organization,
+            user=value
+        ).exists()
+
         is_project_member = ProjectMembership.objects.filter(
             project=project,
             user=value
         ).exists()
 
-        if not is_project_member:
+        if not (is_org_member and is_project_member):
             raise serializers.ValidationError(
-                "The selected user is not a member of this project."
-            )
+            "The selected user is not an active member of this project."
+        )
 
         return value
 

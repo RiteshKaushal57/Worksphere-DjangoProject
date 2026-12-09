@@ -18,9 +18,9 @@ class TaskFilter(django_filters.FilterSet):
     class Meta:
         model = Task
 
-        fields = [
-            "status",
-            "priority",
-            "assignee",
-            "reporter"
-        ]
+        fields = {
+            "status": ["exact"],
+            "priority": ["exact"],
+            "assignee": ["exact"],
+            "reporter": ["exact"]
+        }

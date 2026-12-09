@@ -6,6 +6,8 @@ from django.db import transaction
 from rest_framework import generics
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.throttling import ScopedRateThrottle
 
 
 from apps.tasks.models import Task
@@ -17,30 +19,11 @@ from .models import Comment, Attachment, ActivityLog
 from .serializers import CommentSerializer, AttachmentSerializer, ActivityLogSerializer
 from .services import create_activity
 
-def get_accessible_task(request, org_id, project_id, task_id):
-
-    task = get_object_or_404(
-        Task.objects.filter(
-            project_id=project_id,
-            project__organization_id=org_id
-        ),
-        id=task_id
-    )
-
-    is_project_member = ProjectMembership.objects.filter(
-        project_id=project_id,
-        user=request.user
-    ).exists()
-
-    if not is_project_member:
-        raise PermissionDenied("You do not have access to this task.")
-
-    return task
-
 
 class CommentListCreateView(generics.ListCreateAPIView):
 
     serializer_class = CommentSerializer
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
 
@@ -85,6 +68,7 @@ class CommentListCreateView(generics.ListCreateAPIView):
 class CommentUpdateView(generics.UpdateAPIView):
 
     serializer_class = CommentSerializer
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
 
@@ -105,6 +89,8 @@ class CommentUpdateView(generics.UpdateAPIView):
 
 
 class CommentDeleteView(generics.DestroyAPIView):
+
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
 
@@ -131,10 +117,23 @@ def get_accessible_task(request, org_id, project_id, task_id):
         id=task_id
     )
 
+    is_org_member = OrganizationMembership.objects.filter(
+        organization_id=org_id,
+        user=request.user
+    ).exists()
+
+    if not is_org_member:
+        raise PermissionDenied(
+            "You are not a member of this organization."
+        )
+
     is_owner_or_admin = OrganizationMembership.objects.filter(
         organization_id=org_id,
         user=request.user,
-        role__in=["OWNER", "ADMIN"]
+        role__in=[
+            OrganizationMembership.Role.OWNER,
+            OrganizationMembership.Role.ADMIN
+        ]
     ).exists()
 
     is_project_member = ProjectMembership.objects.filter(
@@ -152,7 +151,11 @@ def get_accessible_task(request, org_id, project_id, task_id):
 class AttachmentListCreateView(generics.ListCreateAPIView):
 
     serializer_class = AttachmentSerializer
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "attachment_upload"
 
+    
     def get_queryset(self):
 
         task = get_accessible_task(
@@ -167,6 +170,7 @@ class AttachmentListCreateView(generics.ListCreateAPIView):
         ).select_related("uploaded_by")
 
     def perform_create(self, serializer):
+
         task = get_accessible_task(
         self.request,
         self.kwargs["org_id"],
@@ -174,9 +178,10 @@ class AttachmentListCreateView(generics.ListCreateAPIView):
         self.kwargs["task_id"]
         )
 
-        uploaded_file = self.request.FILES["file"]
+        uploaded_file = serializer.validated_data["file"]
 
         with transaction.atomic():
+
             attachment = serializer.save(
                 task=task,
                 uploaded_by=self.request.user,
@@ -186,19 +191,21 @@ class AttachmentListCreateView(generics.ListCreateAPIView):
             )
 
             create_activity(
-                organization=task.project.organization,
-                project=task.project,
-                task=task,
-                actor=self.request.user,
-                action=ActivityLog.Action.ATTACHMENT_UPLOADED,
-                summary=f"Uploaded an attachment to task: {task.title}",
-                metadata={
+            organization=task.project.organization,
+            project=task.project,
+            task=task,
+            actor=self.request.user,
+            action=ActivityLog.Action.ATTACHMENT_UPLOADED,
+            summary=f"Uploaded an attachment to task: {task.title}",
+            metadata={
                 "attachment_id": attachment.id,
                 "filename": attachment.original_filename
             }
         )
 
 class AttachmentDownloadView(APIView):
+
+    permission_classes = [IsAuthenticated]
 
     def get(self, request, org_id, project_id, task_id, attachment_id):
 
@@ -224,6 +231,7 @@ class AttachmentDownloadView(APIView):
 class ActivityLogListView(generics.ListAPIView):
 
     serializer_class = ActivityLogSerializer
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
 

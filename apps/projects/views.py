@@ -111,29 +111,32 @@ class ProjectListView(ListAPIView):
         organization = get_object_or_404(
             Organization,
             pk=self.kwargs["org_id"]
+    )
+
+        organization_membership = OrganizationMembership.objects.filter(
+            organization=organization,
+            user=self.request.user
+    ).first()
+
+        if not organization_membership:
+            raise PermissionDenied(
+            "You are not a member of this organization."
         )
 
-        is_org_owner_or_admin = OrganizationMembership.objects.filter(
-            organization=organization,
-            user=self.request.user,
-            role__in = [
-                OrganizationMembership.Role.OWNER,
-                OrganizationMembership.Role.ADMIN
-            ]
-        ).exists()
+        is_org_owner_or_admin = organization_membership.role in [
+            OrganizationMembership.Role.OWNER,
+            OrganizationMembership.Role.ADMIN
+    ]
 
-        is_project_member = ProjectMembership.objects.filter(
-            project__organization=organization,
-            user=self.request.user
-        ).exists()
-
-        if not (is_org_owner_or_admin or is_project_member):
-            raise PermissionDenied("You are not allowed to view the members.")
+        if is_org_owner_or_admin:
+            return Project.objects.filter(
+            organization=organization
+        )
 
         return Project.objects.filter(
             organization=organization,
             memberships__user=self.request.user
-        )
+    )
 
 
 class ProjectDetailView(RetrieveAPIView):

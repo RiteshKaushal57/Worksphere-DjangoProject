@@ -2,6 +2,9 @@ from django.db import models
 from django.conf import settings
 from django.core.validators import FileExtensionValidator
 from django.core.exceptions import ValidationError
+import uuid
+from pathlib import Path
+
 
 class Comment(models.Model):
     task = models.ForeignKey(
@@ -46,6 +49,12 @@ def validate_file_size(file):
     if file.size > MAX_FILE_SIZE:
         raise ValidationError("File size cannot exceed 10 MB.")
 
+def task_attachment_upload_path(instance, filename):
+    extension = Path(filename).suffix.lower()
+    unique_filename = f"{uuid.uuid4().hex}{extension}"
+
+    return f"task_attachments/{unique_filename}"
+
 
 class Attachment(models.Model):
 
@@ -62,7 +71,7 @@ class Attachment(models.Model):
     )
 
     file = models.FileField(
-        upload_to="task_attachments/",
+        upload_to=task_attachment_upload_path,
         validators=[
             FileExtensionValidator(allowed_extensions=ALLOWED_EXTENSIONS),
             validate_file_size,
@@ -90,6 +99,7 @@ class ActivityLog(models.Model):
         MEMBER_ADDED = "MEMBER_ADDED", "Member Added"
 
         TASK_CREATED = "TASK_CREATED", "Task Created"
+        TASK_DELETED = "TASK_DELETED", "Task Deleted"
         TASK_ASSIGNED = "TASK_ASSIGNED", "Task Assigned"
         DUE_DATE_CHANGED = "DUE_DATE_CHANGED", "Due Date Changed"
         TASK_STATUS_CHANGED = "TASK_STATUS_CHANGED", "Task Status Changed"

@@ -185,7 +185,6 @@ class ProjectUpdateSerializer(serializers.ModelSerializer):
             "name",
             "project_key",
             "description",
-            "status",
             "start_date",
             "target_end_date",
             "created_by",
@@ -196,6 +195,7 @@ class ProjectUpdateSerializer(serializers.ModelSerializer):
         read_only_fields = [
             "id",
             "organization",
+            "status",
             "created_by",
             "created_at",
             "updated_at"
@@ -217,7 +217,7 @@ class ProjectMembershipSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("This user is not a member of the organization")
 
         already_member = ProjectMembership.objects.filter(
-            organization=project,
+            project=project,
             user=value
         ).exists()
 
