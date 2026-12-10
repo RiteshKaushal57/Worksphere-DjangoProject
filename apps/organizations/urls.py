@@ -18,7 +18,7 @@ urlpatterns = [
     path("<int:pk>/update/", OrganizationUpdateView.as_view(), name="organization-update"),
     path("<int:pk>/delete/", OrganizationDeleteView.as_view(), name="organization-delete"),
     path(
-    "<int:pk>/members/",
+    "<int:pk>/members/add/",
     AddOrganizationMemberView.as_view(),
     name="add-organization-member"
 ),

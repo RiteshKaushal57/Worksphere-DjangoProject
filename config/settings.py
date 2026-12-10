@@ -121,6 +121,9 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
     "attachment_upload": "10/hour",
 },
+"DEFAULT_PERMISSION_CLASSES": [
+    "rest_framework.permissions.IsAuthenticated",
+],
 }
 
 SIMPLE_JWT = {
@@ -160,6 +163,11 @@ LOGOUT_REDIRECT_URL = "/api-auth/login/"
 
 if not DEBUG:
     SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
     SESSION_COOKIE_SECURE = True
     SESSION_COOKIE_HTTPONLY = True

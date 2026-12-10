@@ -288,7 +288,6 @@ class ProjectArchiveView(APIView):
             ]
         ).exists()
 
-
         is_project_manager = ProjectMembership.objects.filter(
             project=project,
             user=request.user,
@@ -299,7 +298,6 @@ class ProjectArchiveView(APIView):
             raise PermissionDenied(
                 "You are not allowed to archive this project."
             )
-
 
         old_status = project.status
 
@@ -324,6 +322,11 @@ class ProjectArchiveView(APIView):
                         "new_status": project.status
                     }
                 )
+
+        return Response(
+            {"message": "Project archived successfully."},
+            status=status.HTTP_200_OK
+        )
 
 
 class AddProjectMemberView(CreateAPIView):
