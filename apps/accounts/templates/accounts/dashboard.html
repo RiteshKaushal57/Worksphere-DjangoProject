@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | WorkSphere{% endblock %}
+
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block page_title %}
+    Welcome to WorkSphere
+{% endblock %}
+
+{% block page_subtitle %}
+    Your project management workspace.
+{% endblock %}
+
+{% block content %}
+
+    <div class="ws-card">
+        <div class="ws-card-body">
+
+            <h5>Hello, {{ user.first_name|default:user.email }}!</h5>
+
+            <p class="text-muted mb-0">
+                Your WorkSphere dashboard is being set up.
+            </p>
+
+        </div>
+    </div>
+
+{% endblock %}

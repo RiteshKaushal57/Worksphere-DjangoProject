@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Add Member | WorkSphere{% endblock %}
+
+{% block breadcrumb %}
+
+    <a href="{% url 'organizations_frontend:organization-list' %}">
+        Organizations
+    </a>
+
+    /
+
+    <a href="{% url 'organizations_frontend:organization-detail' organization.pk %}">
+        {{ organization.name }}
+    </a>
+
+    / Add Member
+
+{% endblock %}
+
+{% block page_title %}Add Organization Member{% endblock %}
+
+{% block page_subtitle %}
+    Invite an existing WorkSphere user to your organization.
+{% endblock %}
+
+
+{% block content %}
+
+<div class="ws-form-layout">
+
+    <div class="ws-card">
+
+        <div class="ws-card-header">
+
+            <div>
+                <h5 class="ws-card-title">
+                    Member Information
+                </h5>
+
+                <p class="ws-form-description">
+                    Add a registered user to {{ organization.name }}.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="ws-card-body">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+
+                {% endif %}
+
+
+                <div class="mb-4">
+
+                    <label for="{{ form.email.id_for_label }}"
+                           class="ws-form-label">
+
+                        Email Address
+                        <span class="text-danger">*</span>
+
+                    </label>
+
+                    {{ form.email }}
+
+                    {% for error in form.email.errors %}
+                        <div class="ws-field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                    <div class="form-text">
+                        The user must already have a WorkSphere account.
+                    </div>
+
+                </div>
+
+
+                <div class="mb-4">
+
+                    <label for="{{ form.role.id_for_label }}"
+                           class="ws-form-label">
+
+                        Organization Role
+
+                    </label>
+
+                    {{ form.role }}
+
+                    {% for error in form.role.errors %}
+                        <div class="ws-field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="ws-form-note">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    The selected user will receive access to this organization
+                    according to the assigned role.
+
+                </div>
+
+
+                <div class="ws-form-actions">
+
+                    <a href="{% url 'organizations_frontend:organization-detail' organization.pk %}"
+                       class="btn btn-light">
+
+                        Cancel
+
+                    </a>
+
+                    <button type="submit" class="btn-ws-primary">
+
+                        <i class="bi bi-person-plus"></i>
+                        Add Member
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

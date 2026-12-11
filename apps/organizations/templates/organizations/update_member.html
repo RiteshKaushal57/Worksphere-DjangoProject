@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Update Member | WorkSphere{% endblock %}
+
+{% block breadcrumb %}
+
+    <a href="{% url 'organizations_frontend:organization-list' %}">
+        Organizations
+    </a>
+
+    /
+
+    <a href="{% url 'organizations_frontend:organization-detail' organization.pk %}">
+        {{ organization.name }}
+    </a>
+
+    / Update Member
+
+{% endblock %}
+
+{% block page_title %}Update Member Role{% endblock %}
+
+{% block page_subtitle %}
+    Manage the access level assigned to this organization member.
+{% endblock %}
+
+
+{% block content %}
+
+<div class="ws-form-layout">
+
+    <div class="ws-card">
+
+        <div class="ws-card-header">
+
+            <h5 class="ws-card-title">
+                Member Information
+            </h5>
+
+        </div>
+
+
+        <div class="ws-card-body">
+
+            <div class="ws-edit-member-info">
+
+                <div class="ws-member-avatar">
+                    {{ membership.user.email|first|upper }}
+                </div>
+
+                <div>
+
+                    <h6>
+                        {{ membership.user.get_full_name|default:membership.user.email }}
+                    </h6>
+
+                    <p>
+                        {{ membership.user.email }}
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+
+                {% endif %}
+
+
+                <div class="mb-4">
+
+                    <label for="{{ form.role.id_for_label }}"
+                           class="ws-form-label">
+
+                        Organization Role
+
+                    </label>
+
+                    {{ form.role }}
+
+                    {% for error in form.role.errors %}
+                        <div class="ws-field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="ws-form-actions">
+
+                    <a href="{% url 'organizations_frontend:organization-detail' organization.pk %}"
+                       class="btn btn-light">
+
+                        Cancel
+
+                    </a>
+
+                    <button type="submit" class="btn-ws-primary">
+
+                        <i class="bi bi-check-lg"></i>
+                        Save Changes
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

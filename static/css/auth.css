@@ -1,0 +1,593 @@
+/* =========================================================
+   WORKSPHERE AUTHENTICATION PAGES
+========================================================= */
+
+.ws-auth-container {
+    width: 100%;
+    min-height: 620px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+}
+
+.ws-auth-wrapper {
+    width: 100%;
+    max-width: 1050px;
+    min-height: 590px;
+
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+
+    background: #ffffff;
+
+    border: 1px solid #e9eaf0;
+    border-radius: 16px;
+
+    overflow: hidden;
+
+    box-shadow: 0 12px 45px rgba(28, 32, 56, 0.08);
+}
+
+
+/* =========================================================
+   LEFT BRAND PANEL
+========================================================= */
+
+.ws-auth-brand-panel {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    padding: 55px 45px;
+
+    color: #ffffff;
+
+    background:
+        radial-gradient(
+            circle at 10% 90%,
+            rgba(146, 136, 255, 0.25),
+            transparent 35%
+        ),
+        linear-gradient(
+            145deg,
+            #5149c7,
+            #29265f 75%,
+            #211f4d
+        );
+
+    overflow: hidden;
+}
+
+.ws-auth-brand-panel::before {
+    content: "";
+
+    position: absolute;
+
+    width: 260px;
+    height: 260px;
+
+    right: -110px;
+    top: -100px;
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+}
+
+.ws-auth-brand-panel::after {
+    content: "";
+
+    position: absolute;
+
+    width: 180px;
+    height: 180px;
+
+    right: -70px;
+    top: -60px;
+
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+.ws-auth-brand-content {
+    position: relative;
+    z-index: 1;
+}
+
+.ws-auth-logo {
+    width: 48px;
+    height: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 24px;
+
+    border-radius: 13px;
+
+    background: rgba(255, 255, 255, 0.16);
+
+    font-size: 23px;
+}
+
+.ws-auth-brand-panel h1 {
+    margin-bottom: 42px;
+
+    color: #ffffff;
+
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.ws-auth-brand-panel h2 {
+    max-width: 350px;
+
+    margin-bottom: 16px;
+
+    color: #ffffff;
+
+    font-size: 29px;
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: -0.7px;
+}
+
+.ws-auth-brand-panel p {
+    max-width: 340px;
+
+    margin-bottom: 30px;
+
+    color: rgba(255, 255, 255, 0.78);
+
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* =========================================================
+   AUTH FEATURES
+========================================================= */
+
+.ws-auth-features {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    margin-top: 25px;
+}
+
+.ws-auth-features div {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    color: rgba(255, 255, 255, 0.92);
+
+    font-size: 12px;
+}
+
+.ws-auth-features i {
+    color: #a9f0c8;
+    font-size: 15px;
+}
+
+.ws-auth-brand-footer {
+    position: relative;
+    z-index: 1;
+
+    padding-top: 20px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+
+    color: rgba(255, 255, 255, 0.65);
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   RIGHT FORM PANEL
+========================================================= */
+
+.ws-auth-form-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 50px 55px;
+
+    background: #ffffff;
+}
+
+.ws-auth-form-wrapper {
+    width: 100%;
+    max-width: 380px;
+}
+
+.ws-register-wrapper {
+    max-width: 420px;
+}
+
+
+/* =========================================================
+   AUTH HEADING
+========================================================= */
+
+.ws-auth-heading {
+    margin-bottom: 30px;
+}
+
+.ws-auth-eyebrow {
+    display: inline-block;
+
+    margin-bottom: 12px;
+
+    color: #635bdb;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.ws-auth-heading h2 {
+    margin-bottom: 9px;
+
+    color: #242633;
+
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+}
+
+.ws-auth-heading p {
+    margin: 0;
+
+    color: #85899a;
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   AUTH FORM
+========================================================= */
+
+.ws-auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+}
+
+.ws-form-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ws-form-group label {
+    margin-bottom: 8px;
+
+    color: #45485a;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ws-auth-form .form-control {
+    width: 100%;
+    min-height: 45px;
+
+    padding: 11px 13px;
+
+    border: 1px solid #dfe1e9;
+    border-radius: 7px;
+
+    background: #ffffff;
+
+    color: #242633;
+
+    font-size: 12px;
+
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.ws-auth-form .form-control:hover {
+    border-color: #c9cad7;
+}
+
+.ws-auth-form .form-control:focus {
+    border-color: #635bdb;
+
+    box-shadow: 0 0 0 3px rgba(99, 91, 219, 0.1);
+
+    outline: none;
+}
+
+.ws-auth-form .form-control::placeholder {
+    color: #a5a8b4;
+}
+
+
+/* =========================================================
+   FORM ROW
+========================================================= */
+
+.ws-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+
+/* =========================================================
+   PASSWORD FIELD
+========================================================= */
+
+.ws-password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.ws-password-wrapper .form-control {
+    padding-right: 42px;
+}
+
+.ws-password-toggle {
+    position: absolute;
+
+    top: 50%;
+    right: 12px;
+
+    transform: translateY(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 4px;
+
+    border: none;
+    background: transparent;
+
+    color: #9295a5;
+
+    font-size: 15px;
+}
+
+.ws-password-toggle:hover {
+    color: #635bdb;
+}
+
+
+/* =========================================================
+   SUBMIT BUTTON
+========================================================= */
+
+.ws-auth-submit {
+    width: 100%;
+    min-height: 46px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    margin-top: 5px;
+    padding: 12px 18px;
+
+    border: none;
+    border-radius: 7px;
+
+    background: #635bdb;
+
+    color: #ffffff;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: background 0.2s ease,
+                transform 0.2s ease;
+}
+
+.ws-auth-submit:hover {
+    background: #5149c7;
+    transform: translateY(-1px);
+}
+
+.ws-auth-submit:active {
+    transform: translateY(0);
+}
+
+.ws-auth-submit i {
+    font-size: 15px;
+}
+
+
+/* =========================================================
+   FIELD ERRORS
+========================================================= */
+
+.ws-field-error {
+    margin-top: 7px;
+
+    color: #dc3545;
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.ws-auth-error {
+    display: flex;
+    gap: 10px;
+
+    margin-bottom: 20px;
+    padding: 12px 14px;
+
+    border: 1px solid #f5c2c7;
+    border-radius: 7px;
+
+    background: #fcebed;
+
+    color: #842029;
+
+    font-size: 12px;
+}
+
+.ws-auth-error i {
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+
+/* =========================================================
+   LOGIN / REGISTER SWITCH
+========================================================= */
+
+.ws-auth-switch {
+    margin-top: 25px;
+
+    text-align: center;
+
+    color: #85899a;
+
+    font-size: 12px;
+}
+
+.ws-auth-switch a {
+    margin-left: 4px;
+
+    color: #635bdb;
+
+    font-weight: 600;
+}
+
+.ws-auth-switch a:hover {
+    color: #5149c7;
+    text-decoration: underline;
+}
+
+
+/* =========================================================
+   RESPONSIVE DESIGN
+========================================================= */
+
+@media (max-width: 991.98px) {
+
+    .ws-auth-wrapper {
+        max-width: 850px;
+        grid-template-columns: 0.85fr 1.15fr;
+    }
+
+    .ws-auth-brand-panel {
+        padding: 45px 30px;
+    }
+
+    .ws-auth-form-panel {
+        padding: 40px 30px;
+    }
+
+    .ws-auth-brand-panel h2 {
+        font-size: 25px;
+    }
+
+}
+
+
+@media (max-width: 767.98px) {
+
+    .ws-auth-container {
+        padding: 10px;
+        align-items: flex-start;
+    }
+
+    .ws-auth-wrapper {
+        max-width: 480px;
+        min-height: auto;
+
+        grid-template-columns: 1fr;
+
+        border-radius: 12px;
+    }
+
+    .ws-auth-brand-panel {
+        min-height: auto;
+        padding: 25px 27px;
+    }
+
+    .ws-auth-logo {
+        width: 40px;
+        height: 40px;
+
+        margin-bottom: 15px;
+
+        font-size: 19px;
+    }
+
+    .ws-auth-brand-panel h1 {
+        margin-bottom: 20px;
+        font-size: 21px;
+    }
+
+    .ws-auth-brand-panel h2 {
+        margin-bottom: 9px;
+        font-size: 21px;
+    }
+
+    .ws-auth-brand-panel p {
+        margin-bottom: 14px;
+        font-size: 12px;
+    }
+
+    .ws-auth-features {
+        display: none;
+    }
+
+    .ws-auth-brand-footer {
+        display: none;
+    }
+
+    .ws-auth-form-panel {
+        padding: 35px 25px;
+    }
+
+    .ws-auth-heading h2 {
+        font-size: 23px;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .ws-auth-container {
+        padding: 0;
+    }
+
+    .ws-auth-wrapper {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+    }
+
+    .ws-auth-brand-panel {
+        padding: 23px 20px;
+    }
+
+    .ws-auth-form-panel {
+        padding: 30px 20px;
+    }
+
+    .ws-form-row {
+        grid-template-columns: 1fr;
+        gap: 19px;
+    }
+
+}

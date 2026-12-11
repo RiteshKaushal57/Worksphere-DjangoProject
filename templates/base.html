@@ -1,0 +1,473 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}WorkSphere{% endblock %}</title>
+
+    <meta name="description"
+          content="WorkSphere - Project and Task Management Platform">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <!-- WorkSphere Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+    <a href="#main-content" class="visually-hidden-focusable">
+        Skip to main content
+    </a>
+
+    {% if user.is_authenticated %}
+
+        <!-- Authenticated Application Layout -->
+
+        <div class="app-shell">
+
+            <!-- Sidebar -->
+
+            <aside class="ws-sidebar offcanvas-lg offcanvas-start"
+                   tabindex="-1"
+                   id="appSidebar"
+                   aria-labelledby="appSidebarLabel">
+
+                <!-- Mobile Sidebar Header -->
+
+                <div class="offcanvas-header d-lg-none">
+
+                    <a href="/" class="ws-brand p-0">
+                        <span class="ws-brand-icon">
+                            <i class="bi bi-grid-1x2-fill"></i>
+                        </span>
+
+                        WorkSphere
+                    </a>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="offcanvas"
+                            data-bs-target="#appSidebar"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="offcanvas-body p-0">
+
+                    <!-- Brand -->
+
+                    <a href="/" class="ws-brand d-none d-lg-flex">
+
+                        <span class="ws-brand-icon">
+                            <i class="bi bi-grid-1x2-fill"></i>
+                        </span>
+
+                        WorkSphere
+
+                    </a>
+
+                    <!-- Main Navigation -->
+
+                    <div class="ws-sidebar-section">
+                        Workspace
+                    </div>
+
+                    <nav class="ws-sidebar-nav">
+
+                        <a href="/"
+                           class="nav-link {% if request.path == '/' %}active{% endif %}">
+
+                            <i class="bi bi-grid"></i>
+                            Dashboard
+
+                        </a>
+
+                        <a href="/tasks/my/"
+                           class="nav-link {% if '/tasks/' in request.path %}active{% endif %}">
+
+                            <i class="bi bi-check2-square"></i>
+                            My Tasks
+
+                        </a>
+
+                    </nav>
+
+                    <!-- Management Navigation -->
+
+                    <div class="ws-sidebar-section">
+                        Management
+                    </div>
+
+                    <nav class="ws-sidebar-nav">
+
+                        <a href="{% url 'organizations_frontend:organization-list' %}"
+                            class="nav-link {% if '/organizations/' in request.path %}active{% endif %}">
+
+                            <i class="bi bi-buildings"></i>
+                            Organizations
+
+                        </a>
+
+                        <a href="/teams/"
+                           class="nav-link {% if '/teams/' in request.path %}active{% endif %}">
+
+                            <i class="bi bi-people"></i>
+                            Teams
+
+                        </a>
+
+                        <a href="/projects/"
+                           class="nav-link {% if '/projects/' in request.path %}active{% endif %}">
+
+                            <i class="bi bi-kanban"></i>
+                            Projects
+
+                        </a>
+
+                    </nav>
+
+                    <!-- Sidebar Bottom / User Information -->
+
+                    <div class="ws-sidebar-bottom">
+
+                        <div class="ws-sidebar-user">
+
+                            <div class="ws-user-avatar">
+                                {{ user.email|first|upper }}
+                            </div>
+
+                            <div class="ws-user-info">
+
+                                <div class="ws-user-name">
+                                    {{ user.get_full_name|default:user.email }}
+                                </div>
+
+                                <div class="ws-user-email">
+                                    {{ user.email }}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+            <!-- Main Application Area -->
+
+            <div class="ws-main">
+
+                <!-- Topbar -->
+
+                <header class="ws-topbar">
+
+                    <div class="ws-topbar-left">
+
+                        <!-- Mobile Menu Button -->
+
+                        <button class="ws-mobile-toggle d-lg-none"
+                                type="button"
+                                data-bs-toggle="offcanvas"
+                                data-bs-target="#appSidebar"
+                                aria-controls="appSidebar"
+                                aria-label="Open navigation">
+
+                            <i class="bi bi-list"></i>
+
+                        </button>
+
+                        <div class="ws-topbar-label">
+                            WorkSphere / {% block breadcrumb %}Workspace{% endblock %}
+                        </div>
+
+                    </div>
+
+                    <!-- User Dropdown -->
+
+                    <div class="ws-topbar-right">
+
+                        <div class="dropdown">
+
+                            <button class="ws-topbar-user dropdown-toggle"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+
+                                <span class="ws-user-avatar">
+                                    {{ user.email|first|upper }}
+                                </span>
+
+                                <span class="d-none d-sm-block">
+                                    {{ user.get_full_name|default:user.email }}
+                                </span>
+
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+
+                                <li>
+                                    <h6 class="dropdown-header">
+                                        {{ user.email }}
+                                    </h6>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="/accounts/profile/">
+
+                                        <i class="bi bi-person me-2"></i>
+                                        My Profile
+
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+
+                                <li>
+
+                                    <form method="POST" action="/accounts/logout/">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="dropdown-item text-danger">
+
+                                            <i class="bi bi-box-arrow-right me-2"></i>
+                                            Logout
+
+                                        </button>
+
+                                    </form>
+
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                </header>
+
+                <!-- Main Page Content -->
+
+                <main class="ws-content" id="main-content">
+
+                    <!-- Django Messages -->
+
+                    {% if messages %}
+
+                        <div class="ws-messages">
+
+                            {% for message in messages %}
+
+                                <div class="alert
+                                    {% if message.tags == 'error' %}
+                                        alert-danger
+                                    {% else %}
+                                        alert-{{ message.tags }}
+                                    {% endif %}
+                                    alert-dismissible fade show"
+                                    role="alert">
+
+                                    {{ message }}
+
+                                    <button type="button"
+                                            class="btn-close"
+                                            data-bs-dismiss="alert"
+                                            aria-label="Close">
+                                    </button>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                    <!-- Page Heading -->
+
+                    <div class="ws-page-heading">
+
+                        <div>
+
+                            <h1 class="ws-page-title">
+
+                                {% block page_title %}
+                                    Workspace
+                                {% endblock %}
+
+                            </h1>
+
+                            <p class="ws-page-subtitle">
+
+                                {% block page_subtitle %}
+                                    Manage your projects and tasks in one place.
+                                {% endblock %}
+
+                            </p>
+
+                        </div>
+
+                        <div>
+                            {% block page_actions %}{% endblock %}
+                        </div>
+
+                    </div>
+
+                    <!-- Child Template Content -->
+
+                    <div class="ws-main-content">
+
+                        {% block content %}
+                        {% endblock %}
+
+                    </div>
+
+                </main>
+
+                <!-- Footer -->
+
+                <footer class="ws-footer">
+
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+
+                        <span>
+                            &copy; {% now "Y" %} WorkSphere. All rights reserved.
+                        </span>
+
+                        <span>
+                            Project & Task Management Platform
+                        </span>
+
+                    </div>
+
+                </footer>
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <!-- Public Layout: Login / Registration -->
+
+        <div class="ws-public-shell">
+
+            <header class="ws-public-navbar">
+
+                <a href="/" class="ws-brand p-0 text-dark">
+
+                    <span class="ws-brand-icon text-white">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                    </span>
+
+                    WorkSphere
+
+                </a>
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <a href="/accounts/login/"
+                       class="btn btn-light btn-sm px-3">
+
+                        Login
+
+                    </a>
+
+                    <a href="/accounts/register/"
+                       class="btn btn-ws-primary">
+
+                        Get Started
+
+                    </a>
+
+                </div>
+
+            </header>
+
+            <main class="ws-public-content" id="main-content">
+
+                <!-- Django Messages -->
+
+                {% if messages %}
+
+                    <div class="container">
+
+                        {% for message in messages %}
+
+                            <div class="alert
+                                {% if message.tags == 'error' %}
+                                    alert-danger
+                                {% else %}
+                                    alert-{{ message.tags }}
+                                {% endif %}
+                                alert-dismissible fade show"
+                                role="alert">
+
+                                {{ message }}
+
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="alert"
+                                        aria-label="Close">
+                                </button>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+                <!-- Public Page Content -->
+
+                {% block public_content %}
+                {% endblock %}
+
+            </main>
+
+            <footer class="ws-footer text-center">
+
+                &copy; {% now "Y" %} WorkSphere. All rights reserved.
+
+            </footer>
+
+        </div>
+
+    {% endif %}
+
+    <!-- Bootstrap JavaScript -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <!-- Additional JavaScript -->
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+
+</html>

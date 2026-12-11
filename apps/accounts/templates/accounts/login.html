@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Login | WorkSphere{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+
+{% block public_content %}
+
+<div class="ws-auth-container">
+
+    <div class="ws-auth-wrapper">
+
+        <!-- Left Branding Section -->
+
+        <div class="ws-auth-brand-panel">
+
+            <div class="ws-auth-brand-content">
+
+                <div class="ws-auth-logo">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                </div>
+
+                <h1>WorkSphere</h1>
+
+                <h2>Bring your team's work together.</h2>
+
+                <p>
+                    Plan projects, organize teams, manage tasks
+                    and keep your entire workflow connected
+                    in one workspace.
+                </p>
+
+                <div class="ws-auth-features">
+
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Organize projects effortlessly
+                    </div>
+
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Collaborate with your team
+                    </div>
+
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Track work from start to finish
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="ws-auth-brand-footer">
+                Project management, made simpler.
+            </div>
+
+        </div>
+
+
+        <!-- Right Login Section -->
+
+        <div class="ws-auth-form-panel">
+
+            <div class="ws-auth-form-wrapper">
+
+                <div class="ws-auth-heading">
+
+                    <span class="ws-auth-eyebrow">
+                        WELCOME BACK
+                    </span>
+
+                    <h2>Sign in to your account</h2>
+
+                    <p>
+                        Enter your credentials to access your workspace.
+                    </p>
+
+                </div>
+
+
+                <!-- Form Errors -->
+
+                {% if form.non_field_errors %}
+
+                    <div class="ws-auth-error">
+
+                        <i class="bi bi-exclamation-circle"></i>
+
+                        <div>
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Login Form -->
+
+                <form method="POST" class="ws-auth-form">
+
+                    {% csrf_token %}
+
+                    <!-- Email -->
+
+                    <div class="ws-form-group">
+
+                        <label for="{{ form.email.id_for_label }}">
+                            Email address
+                        </label>
+
+                        {{ form.email }}
+
+                        {% for error in form.email.errors %}
+                            <div class="ws-field-error">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- Password -->
+
+                    <div class="ws-form-group">
+
+                        <label for="{{ form.password.id_for_label }}">
+                            Password
+                        </label>
+
+                        <div class="ws-password-wrapper">
+
+                            {{ form.password }}
+
+                            <button type="button"
+                                    class="ws-password-toggle"
+                                    data-password-toggle
+                                    aria-label="Show password">
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                        {% for error in form.password.errors %}
+                            <div class="ws-field-error">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- Submit -->
+
+                    <button type="submit" class="ws-auth-submit">
+
+                        Sign in
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </button>
+
+                </form>
+
+
+                <!-- Registration Link -->
+
+                <div class="ws-auth-switch">
+
+                    Don't have an account?
+
+                    <a href="{% url 'account-register' %}">
+                        Create an account
+                    </a>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+    document.querySelectorAll("[data-password-toggle]").forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            const input = this.parentElement.querySelector("input");
+            const icon = this.querySelector("i");
+
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace("bi-eye", "bi-eye-slash");
+                this.setAttribute("aria-label", "Hide password");
+            } else {
+                input.type = "password";
+                icon.classList.replace("bi-eye-slash", "bi-eye");
+                this.setAttribute("aria-label", "Show password");
+            }
+
+        });
+
+    });
+</script>
+
+{% endblock %}

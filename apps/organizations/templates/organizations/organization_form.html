@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Create Organization | WorkSphere{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{% url 'organizations_frontend:organization-list' %}">
+        Organizations
+    </a>
+    / Create
+{% endblock %}
+
+{% block page_title %}Create Organization{% endblock %}
+
+{% block page_subtitle %}
+    Set up a new workspace for your organization.
+{% endblock %}
+
+
+{% block content %}
+
+<div class="ws-form-layout">
+
+    <div class="ws-card">
+
+        <div class="ws-card-header">
+
+            <div>
+                <h5 class="ws-card-title">
+                    Organization Information
+                </h5>
+
+                <p class="ws-form-description">
+                    Enter the basic information about your organization.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="ws-card-body">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+
+                {% if form.non_field_errors %}
+
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+
+                {% endif %}
+
+
+                <div class="mb-4">
+
+                    <label for="{{ form.name.id_for_label }}"
+                           class="ws-form-label">
+
+                        Organization Name
+                        <span class="text-danger">*</span>
+
+                    </label>
+
+                    {{ form.name }}
+
+                    {% for error in form.name.errors %}
+                        <div class="ws-field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="mb-4">
+
+                    <label for="{{ form.description.id_for_label }}"
+                           class="ws-form-label">
+
+                        Description
+
+                    </label>
+
+                    {{ form.description }}
+
+                    {% for error in form.description.errors %}
+                        <div class="ws-field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                    <div class="form-text">
+                        Provide a short description of your organization.
+                    </div>
+
+                </div>
+
+
+                <div class="ws-form-note">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    You will automatically become the Owner of this organization.
+
+                </div>
+
+
+                <div class="ws-form-actions">
+
+                    <a href="{% url 'organizations_frontend:organization-list' %}"
+                       class="btn btn-light">
+
+                        Cancel
+
+                    </a>
+
+                    <button type="submit" class="btn-ws-primary">
+
+                        <i class="bi bi-plus-lg"></i>
+                        Create Organization
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+

@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {{ organization.name }} | WorkSphere
+{% endblock %}
+
+{% block breadcrumb %}
+
+    <a href="{% url 'organizations_frontend:organization-list' %}">
+        Organizations
+    </a>
+
+    / {{ organization.name }}
+
+{% endblock %}
+
+{% block page_title %}
+    {{ organization.name }}
+{% endblock %}
+
+{% block page_subtitle %}
+    Organization overview and membership information.
+{% endblock %}
+
+
+{% block page_actions %}
+
+    {% if can_manage_members %}
+
+        <a href="{% url 'organizations_frontend:organization-member-add' organization.pk %}"
+           class="btn-ws-primary">
+
+            <i class="bi bi-person-plus"></i>
+            Add Member
+
+        </a>
+
+    {% endif %}
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Organization Overview -->
+
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-8">
+
+        <div class="ws-card h-100">
+
+            <div class="ws-card-body">
+
+                <div class="ws-detail-heading">
+
+                    <div class="ws-organization-icon ws-organization-icon-lg">
+                        <i class="bi bi-buildings"></i>
+                    </div>
+
+                    <div>
+
+                        <h4>{{ organization.name }}</h4>
+
+                        <p class="text-muted mb-0">
+                            Created on {{ organization.created_at|date:"F d, Y" }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="ws-detail-description">
+
+                    <h6>About Organization</h6>
+
+                    <p>
+                        {{ organization.description|default:"No description has been added yet."|linebreaksbr }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-lg-4">
+
+        <div class="ws-card h-100">
+
+            <div class="ws-card-header">
+
+                <h5 class="ws-card-title">
+                    Organization Overview
+                </h5>
+
+            </div>
+
+            <div class="ws-card-body">
+
+                <div class="ws-overview-item">
+
+                    <span>
+                        <i class="bi bi-people"></i>
+                        Total Members
+                    </span>
+
+                    <strong>
+                        {{ organization.member_count }}
+                    </strong>
+
+                </div>
+
+                <div class="ws-overview-item">
+
+                    <span>
+                        <i class="bi bi-person-badge"></i>
+                        Your Role
+                    </span>
+
+                    <strong>
+                        {{ current_membership.get_role_display }}
+                    </strong>
+
+                </div>
+
+                <div class="ws-overview-item">
+
+                    <span>
+                        <i class="bi bi-calendar-check"></i>
+                        Created
+                    </span>
+
+                    <strong>
+                        {{ organization.created_at|date:"M d, Y" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Organization Members -->
+
+<div class="ws-card">
+
+    <div class="ws-card-header">
+
+        <div>
+
+            <h5 class="ws-card-title">
+                Organization Members
+            </h5>
+
+            <p class="text-muted mb-0 mt-1 small">
+                People who have access to this organization.
+            </p>
+
+        </div>
+
+        <span class="ws-count-label">
+            {{ memberships|length }}
+            member{{ memberships|length|pluralize }}
+        </span>
+
+    </div>
+
+
+    <div class="ws-table-wrapper ws-members-table-wrapper">
+
+        <table class="table ws-table">
+
+            <thead>
+
+                <tr>
+                    <th>Member</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Joined</th>
+
+                    {% if can_manage_members %}
+                        <th class="text-end">Actions</th>
+                    {% endif %}
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for membership in memberships %}
+
+                    <tr>
+
+                        <!-- Member -->
+
+                        <td>
+
+                            <div class="ws-member-cell">
+
+                                <div class="ws-member-avatar">
+                                    {{ membership.user.email|first|upper }}
+                                </div>
+
+                                <div class="ws-member-name">
+                                    {{ membership.user.get_full_name|default:membership.user.email }}
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- Email -->
+
+                        <td>
+                            {{ membership.user.email }}
+                        </td>
+
+
+                        <!-- Role -->
+
+                        <td>
+
+                            <span class="ws-role-badge
+                                {% if membership.role == 'OWNER' %}
+                                    role-owner
+                                {% elif membership.role == 'ADMIN' %}
+                                    role-admin
+                                {% else %}
+                                    role-member
+                                {% endif %}">
+
+                                {{ membership.get_role_display }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Joined Date -->
+
+                        <td>
+                            {{ membership.joined_at|date:"M d, Y" }}
+                        </td>
+
+
+                        <!-- Actions -->
+
+                        {% if can_manage_members %}
+
+                            <td class="text-end">
+
+                                {% if membership.can_manage %}
+
+                                    <div class="dropdown">
+
+                                        <button class="btn btn-light btn-sm"
+                                                type="button"
+                                                data-bs-toggle="dropdown"
+                                                aria-expanded="false"
+                                                aria-label="Member actions">
+
+                                            <i class="bi bi-three-dots"></i>
+
+                                        </button>
+
+
+                                        <ul class="dropdown-menu dropdown-menu-end">
+
+                                            <li>
+
+                                                <a class="dropdown-item"
+                                                   href="{% url 'organizations_frontend:organization-member-update' organization.pk membership.pk %}">
+
+                                                    <i class="bi bi-pencil me-2"></i>
+                                                    Change Role
+
+                                                </a>
+
+                                            </li>
+
+
+                                            <li>
+
+                                                <form method="POST"
+                                                      action="{% url 'organizations_frontend:organization-member-remove' organization.pk membership.pk %}"
+                                                      onsubmit="return confirm('Are you sure you want to remove this member?');">
+
+                                                    {% csrf_token %}
+
+                                                    <button type="submit"
+                                                            class="dropdown-item text-danger">
+
+                                                        <i class="bi bi-person-x me-2"></i>
+                                                        Remove Member
+
+                                                    </button>
+
+                                                </form>
+
+                                            </li>
+
+                                        </ul>
+
+                                    </div>
+
+                                {% else %}
+
+                                    <span class="text-muted small">
+                                        —
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        {% endif %}
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="{% if can_manage_members %}5{% else %}4{% endif %}"
+                            class="text-center py-4">
+
+                            No organization members found.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
